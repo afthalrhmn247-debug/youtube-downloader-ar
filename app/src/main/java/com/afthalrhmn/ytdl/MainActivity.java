@@ -298,21 +298,22 @@ public class MainActivity extends Activity {
                         long now = System.currentTimeMillis();
                         if (now - lastUpdate[0] < 700) return Unit.INSTANCE;
                         lastUpdate[0] = now;
-                        String msg = "جارٍ التنزيل…";
+                        String statusMsg = "جارٍ التنزيل…";
                         if (progress != null && progress >= 0) {
-                            msg = "جارٍ التنزيل… " + Math.round(progress) + "%";
-                            if (eta != null && eta > 0) msg += " — بقي " + formatEta(eta);
+                            statusMsg = "جارٍ التنزيل… " + Math.round(progress) + "%";
+                            if (eta != null && eta > 0) statusMsg += " — بقي " + formatEta(eta);
                         } else if (line != null) {
                             String l = line.toLowerCase(Locale.US);
                             if (l.contains("extractaudio") || l.contains("extracting audio")) {
-                                msg = "جارٍ استخراج الصوت…";
+                                statusMsg = "جارٍ استخراج الصوت…";
                             } else if (l.contains("merger") || l.contains("merging")) {
-                                msg = "جارٍ دمج الصوت والفيديو…";
+                                statusMsg = "جارٍ دمج الصوت والفيديو…";
                             } else if (l.contains("fixup")) {
-                                msg = "جارٍ تجهيز الملف…";
+                                statusMsg = "جارٍ تجهيز الملف…";
                             }
                         }
-                        runOnUiThread(() -> statusText.setText(msg));
+                        final String shown = statusMsg;
+                        runOnUiThread(() -> statusText.setText(shown));
                         return Unit.INSTANCE;
                     }
                 };
