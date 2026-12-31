@@ -28,3 +28,33 @@ workflows:
       - app/build/outputs/apk/debug/*.apk
       - build_log.txt
       - gradle_exit.txt
+
+  android-build:
+    name: YouTube AR build v2
+    max_build_duration: 60
+    environment:
+      java: 17
+    scripts:
+      - name: Prepare SDK path
+        script: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "sdk.dir=$SDK" > "$CM_BUILD_DIR/local.properties"
+      - name: Gradle assembleDebug with log
+        script: |
+          if [ -x ./gradlew ]; then
+            GRADLE_BIN="./gradlew"
+          else
+            curl -sSL "https://services.gradle.org/distributions/gradle-8.7-bin.zip" -o /tmp/gradle-8.7.zip
+            unzip -q /tmp/gradle-8.7.zip -d /tmp
+            GRADLE_BIN="/tmp/gradle-8.7/bin/gradle"
+          fi
+          set +e
+          "$GRADLE_BIN" --no-daemon assembleDebug 2>&1 | tee build_log.txt
+          RC=${PIPESTATUS[0]}
+          echo "GRADLE_EXIT=$RC"
+          echo "$RC" > gradle_exit.txt
+          exit 0
+    artifacts:
+      - app/build/outputs/apk/debug/*.apk
+      - build_log.txt
+      - gradle_exit.txt
