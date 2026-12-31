@@ -155,7 +155,7 @@ public class MainActivity extends Activity {
     private void refreshVersion() {
         String v = null;
         try {
-            v = YoutubeDL.version(getApplicationContext());
+            v = YoutubeDL.getInstance().version(getApplicationContext());
         } catch (Throwable ignored) {
         }
         versionText.setText(v != null ? ("نسخة محرك التنزيل: " + v) : "نسخة محرك التنزيل: المدمجة");
