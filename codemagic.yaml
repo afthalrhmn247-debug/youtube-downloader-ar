@@ -1,0 +1,23 @@
+workflows:
+  android-debug:
+    name: YouTube Downloader AR (debug APK)
+    max_build_duration: 60
+    environment:
+      java: 17
+    scripts:
+      - name: Set Android SDK location
+        script: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "sdk.dir=$SDK" > "$CM_BUILD_DIR/local.properties"
+      - name: Build debug APK
+        script: |
+          if [ -x ./gradlew ]; then
+            GRADLE_BIN="./gradlew"
+          else
+            curl -sSL "https://services.gradle.org/distributions/gradle-8.7-bin.zip" -o /tmp/gradle-8.7.zip
+            unzip -q /tmp/gradle-8.7.zip -d /tmp
+            GRADLE_BIN="/tmp/gradle-8.7/bin/gradle"
+          fi
+          "$GRADLE_BIN" --no-daemon assembleDebug
+    artifacts:
+      - app/build/outputs/apk/debug/*.apk
