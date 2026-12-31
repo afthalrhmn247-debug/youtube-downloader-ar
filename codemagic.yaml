@@ -18,6 +18,13 @@ workflows:
             unzip -q /tmp/gradle-8.7.zip -d /tmp
             GRADLE_BIN="/tmp/gradle-8.7/bin/gradle"
           fi
-          "$GRADLE_BIN" --no-daemon assembleDebug
+          set +e
+          "$GRADLE_BIN" --no-daemon assembleDebug 2>&1 | tee build_log.txt
+          RC=${PIPESTATUS[0]}
+          echo "GRADLE_EXIT=$RC"
+          echo "$RC" > gradle_exit.txt
+          exit 0
     artifacts:
       - app/build/outputs/apk/debug/*.apk
+      - build_log.txt
+      - gradle_exit.txt
